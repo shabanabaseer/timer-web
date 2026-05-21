@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro Timer</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial;
+    background: #ffe4ec;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 400px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  h1 {
+    color: #ff4d88;
+  }
+
+  #mode {
+    font-weight: bold;
+    margin: 10px 0;
+    color: #333;
+  }
+
+  #timer {
+    font-size: 50px;
+    margin: 20px 0;
+    color: #ff4d88;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  button {
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  #startBtn { background: #ff4d88; color: white; }
+  #pauseBtn { background: #ffb3c6; }
+  #resetBtn { background: #ffc0cb; }
+
+  .settings {
+    margin-top: 20px;
+  }
+
+  input {
+    width: 90%;
+    padding: 8px;
+    margin-top: 5px;
+  }
+
+  #history {
+    text-align: left;
+    margin-top: 15px;
+    padding-left: 15px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Pomodoro Timer</h1>
+
+  <div id="mode">Focus Mode</div>
+
+  <div id="timer">25:00</div>
+
+  <div class="buttons">
+    <button id="startBtn">Start</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <div class="settings">
+    <div>
+      Focus Minutes
+      <input type="number" id="focusInput" value="25">
+    </div>
+
+    <div>
+      Break Minutes
+      <input type="number" id="breakInput" value="5">
+    </div>
+  </div>
+
+  <h3>History</h3>
+  <ul id="history"></ul>
+
+</div>
+
+<script>
+
+let timer;
+let isRunning = false;
+let isFocus = true;
+
+let focus = 25;
+let breakTime = 5;
+let seconds = focus * 60;
+
+const timerDisplay = document.getElementById("timer");
+const mode = document.getElementById("mode");
+
+function update() {
+  let m = Math.floor(seconds / 60);
+  let s = seconds % 60;
+
+  timerDisplay.textContent =
+    (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+}
+
+function start() {
+  if (isRunning) return;
+
+  focus = document.getElementById("focusInput").value;
+  breakTime = document.getElementById("breakInput").value;
+
+  isRunning = true;
+
+  timer = setInterval(() => {
+    seconds--;
+    update();
+
+    if (seconds <= 0) {
+      if (isFocus) {
+        isFocus = false;
+        mode.textContent = "Break Mode";
+        seconds = breakTime * 60;
+      } else {
+        isFocus = true;
+        mode.textContent = "Focus Mode";
+        seconds = focus * 60;
+      }
+    }
+
+  }, 1000);
+}
+
+function pause() {
+  clearInterval(timer);
+  isRunning = false;
+}
+
+function reset() {
+  clearInterval(timer);
+  isRunning = false;
+  isFocus = true;
+  mode.textContent = "Focus Mode";
+  seconds = focus * 60;
+  update();
+}
+
+document.getElementById("startBtn").onclick = start;
+document.getElementById("pauseBtn").onclick = pause;
+document.getElementById("resetBtn").onclick = reset;
+
+update();
+
+</script>
+
+</body>
+</html>
